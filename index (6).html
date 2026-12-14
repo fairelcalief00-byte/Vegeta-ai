@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vegeta</title>
+<meta name="claude:search" content="Vegeta adalah chatbot teks berbahasa Indonesia. Bisa ngobrol, menulis, meringkas, menerjemahkan, dan bantu ngoding dalam tampilan chat.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--side:#f6f6f6;--soft:#f0f0f0;--ink:#171717;--mut:#6b6b6b;--line:#e3e3e3;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--side:#121212;--soft:#282828;--ink:#ededed;--mut:#9d9d9d;--line:#363636;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1a1a1a;--side:#121212;--soft:#282828;--ink:#ededed;--mut:#9d9d9d;--line:#363636;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:10px;padding:6px 10px}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ink)}
+#side{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:calc(12px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px));background:var(--side);overflow-y:auto}
+#side button{text-align:left;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem;padding:8px 12px}
+#side #clear{border:1px solid var(--line);margin-bottom:12px;font-weight:600}
+#side [aria-current=true]{background:var(--soft)}
+main{flex:1;min-width:0;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding:0 14px}
+header{display:flex;align-items:center;gap:6px;padding:10px 0}
+h1{font-size:1.05rem;font-weight:600}
+#menu{display:none;font-size:1.2rem}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:12px 0 20px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;flex-shrink:0;animation:in .2s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.user{align-self:flex-end;max-width:82%;background:var(--soft);padding:9px 16px;border-radius:22px}
+.copy{align-self:flex-start;margin:-18px 0 0 -10px;color:var(--mut);font-size:.8rem}
+.wait{color:var(--mut);animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.35}}
+pre{white-space:pre;overflow-x:auto;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font:13.5px/1.55 ui-monospace,Menlo,monospace}
+.empty{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.empty h2{width:100%;text-align:center;font-size:1.65rem;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin-bottom:8px}
+.empty button{border:1px solid var(--line);border-radius:99px;color:var(--mut);font-size:.85rem;padding:6px 14px}
+#bar{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:10px 10px 8px;margin-bottom:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+textarea{display:block;width:100%;resize:none;background:none;border:0;outline:0;padding:4px 10px 8px;field-sizing:content;max-height:170px}
+#tools{display:flex;justify-content:space-between;align-items:center}
+select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:.85rem}
+#send,#send:hover{width:36px;height:36px;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:1.15rem}
+main.fresh #log{flex:0 1 auto;margin-top:auto}
+main.fresh::after{content:"";margin-top:auto}
+@media(max-width:760px){
+#side{position:fixed;top:0;bottom:0;left:0;z-index:2;visibility:hidden}
+#side.open{visibility:visible;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#menu{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* elegant */
+.w{display:inline-block;white-space:nowrap}
+.l{display:inline-block;animation:letter .6s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes letter{from{opacity:0;transform:translateY(.45em);filter:blur(6px)}}
+:root{--bg:#f4f5f3;--side:#e9ece9;--soft:#e2e7e3;--ink:#14211d;--mut:#5d6b66;--line:#cfc3a3;--gold:#80621f;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1412;--side:#080f0d;--soft:#172521;--ink:#ece8dc;--mut:#98a59f;--line:#4a4330;--gold:#d3b673;--card:#121e1b}}
+:root[data-theme=dark]{--bg:#0c1412;--side:#080f0d;--soft:#172521;--ink:#ece8dc;--mut:#98a59f;--line:#4a4330;--gold:#d3b673;--card:#121e1b}
+body{font-family:'Jost',system-ui,sans-serif;font-weight:300;background:radial-gradient(ellipse 90% 55% at 50% 0,color-mix(in srgb,var(--gold) 16%,transparent),transparent),var(--bg)}
+h1,.empty h2{font-family:'Cormorant Garamond',Georgia,serif}
+h1{font-size:1.6rem;letter-spacing:.12em;text-transform:uppercase}
+header{border-bottom:1px solid var(--line)}
+#side{border-right:1px solid var(--line)}
+#side #clear{border-color:var(--gold);color:var(--gold);font-weight:500}
+.empty h2{font-style:italic;font-weight:500;font-size:2.3rem;line-height:1.15}
+.empty::before{content:"V";display:grid;place-items:center;width:76px;height:76px;margin:0 calc(50% - 38px) 10px;border-radius:50%;border:1px solid var(--gold);outline:1px solid var(--line);outline-offset:5px;color:var(--gold);font:600 2.5rem 'Cormorant Garamond',Georgia,serif}
+.empty h2::after{content:"";display:block;width:90px;height:1px;margin:16px auto 6px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.empty button{background:var(--card);color:var(--ink);font-weight:300}
+.empty button:hover{border-color:var(--gold)}
+.user{background:var(--soft);border:1px solid var(--line);border-radius:20px 20px 4px 20px}
+.assistant{border-left:1px solid var(--gold);padding-left:14px}
+#bar{background:var(--card);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+#bar:focus-within{border-color:var(--gold)}
+select{background:var(--card)}
+#send,#send:hover{background:var(--gold);color:var(--bg)}
+.row{display:flex;flex-shrink:0;align-items:center;gap:2px}
+#side .row button:first-child{flex:1;min-width:0}
+#side .del{color:var(--mut);padding:6px 10px}
+header{padding:12px 0}
+header h1{flex:1;text-align:center}
+header button{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
+#menu{display:none}
+#modes{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none}
+#modes button{white-space:nowrap;font-size:.85rem;border:1px solid transparent;border-radius:99px;color:var(--mut);padding:4px 11px}
+#modes [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#tools{gap:8px}
+#send{flex-shrink:0;transition:transform .15s}
+#send:active{transform:scale(.9)}
+#bar{transition:border-color .2s,box-shadow .2s}
+#bar:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent),0 12px 32px rgba(0,0,0,.12)}
+.code-copy{display:block;margin:8px 0 -4px auto;font-size:.75rem;color:var(--gold)}
+.empty button{transition:border-color .2s,transform .2s;animation:letter .6s .5s backwards}
+.empty button:hover{transform:translateY(-2px)}
+.empty::before{animation:letter .7s backwards}
+#log{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::selection{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+@media(max-width:760px){#menu{display:grid}#side{visibility:hidden;transform:translateX(-100%);transition:transform .28s ease,visibility .28s}#side.open{transform:none}}
+.empty::before{content:none}
+.emblem{width:100%;display:grid;place-items:center;color:var(--gold);margin-bottom:6px;animation:letter .8s backwards}
+.emblem svg{width:128px;height:128px;overflow:visible;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--gold) 45%,transparent))}
+.spin{transform-origin:60px 60px;animation:spin 40s linear infinite}
+.spin.back{animation:spin 18s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.draw{stroke-dasharray:1;animation:draw 1.4s .2s ease both}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}20%{opacity:1}to{stroke-dashoffset:0}}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 14%,transparent),transparent 65%);top:-25vmax;right:-25vmax;animation:drift 16s ease-in-out infinite alternate}
+body::after{top:auto;right:auto;bottom:-28vmax;left:-25vmax;background:radial-gradient(circle,rgba(46,140,110,.18),transparent 65%);animation-duration:21s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+header h1{background:linear-gradient(100deg,var(--ink) 40%,var(--gold) 50%,var(--ink) 60%) 100%/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-50% 0}}
+header,#bar{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#bar{background:color-mix(in srgb,var(--card) 75%,transparent)}
+#send:hover{box-shadow:0 0 18px color-mix(in srgb,var(--gold) 70%,transparent)}
+#modes button{transition:color .2s,border-color .2s,background .2s}
+#modes [aria-pressed=true]{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.user{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.emblem svg{width:96px;height:96px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.28))}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;font:600 1.35rem 'Cormorant Garamond',Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.empty{gap:10px;align-content:flex-start}
+.empty .card{width:calc(50% - 5px);max-width:240px;border-radius:16px;text-align:left;padding:12px 14px;line-height:1.4}
+.card strong{display:block;font:600 1.15rem 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.card span{font-size:.8rem;color:var(--mut)}
+.assistant{border-left:0;padding-left:0}
+.assistant::before{content:"Vegeta";display:block;height:24px;padding-left:30px;margin-bottom:4px;font:600 1.1rem/24px 'Cormorant Garamond',Georgia,serif;color:var(--gold);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='36' fill='%2310302a'/%3E%3Cpath d='M24 33H45L60 72V94Z' fill='%23f1deae'/%3E%3Cpath d='M96 33H75L60 72V94Z' fill='%23b48d43'/%3E%3C/svg%3E") left center/22px no-repeat}
+#down{align-self:center;flex-shrink:0;width:36px;height:36px;padding:0;margin-bottom:8px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+#down[hidden]{display:none}
+#bar:has(textarea:placeholder-shown) #send[aria-label=Kirim]{opacity:.45}
+pre{border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+select#model{margin-left:auto;flex-shrink:0;max-width:42%;font-size:.85rem}
+</style>
+<script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+<nav id="side" aria-label="Riwayat chat"><div class="brand"><svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="34" fill="#10302a" stroke="#c9a85f" stroke-width="3"/><path d="M24 33H45L60 72V94Z" fill="#f1deae"/><path d="M96 33H75L60 72V94Z" fill="#b48d43"/></svg><span>Vegeta</span></div><button id="clear">+ Chat baru</button><div id="list" style="display:contents"></div></nav>
+<main>
+<header><button id="menu" aria-label="Riwayat chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M4 16h10"/></svg></button><h1>Vegeta</h1><button id="new" aria-label="Chat baru"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<div id="log" aria-live="polite"></div>
+<button id="down" aria-label="Ke pesan terbaru" hidden>↓</button><div id="bar"><textarea id="q" rows="1" placeholder="Tanya apa aja…" aria-label="Pesan"></textarea><div id="tools"><div id="modes" role="group" aria-label="Mode"></div><select id="model" aria-label="Model AI"></select><button id="send" aria-label="Kirim">↑</button></div></div>
+</main>
+<script>
+const MODES={"Ngobrol":"Jawab santai dan jelas.","Nulis":"Bantu menulis teks (caption, cerita, email, dll). Langsung beri hasilnya.","Ringkas":"Ringkas teks dari pengguna jadi poin-poin pendek.","Terjemah":"Terjemahkan: Indonesia ke Inggris, bahasa lain ke Indonesia. Hanya hasil terjemahan.","Ngoding":"Bantu soal coding dengan penjelasan singkat dan kode siap pakai."};
+const $=id=>document.getElementById(id);
+let mode="Ngobrol",chat=[],ctl=null;
+let all=[];
+try{all=JSON.parse(localStorage.getItem("vegeta-chats"))||[];if(!all.length){const old=JSON.parse(localStorage.getItem("vegeta"))||[];if(old.length)all=[old]}}catch(e){}
+chat=[];
+function list(){$("list").textContent="";all.forEach(c=>{const b=document.createElement("button");b.textContent=c[0].content;b.setAttribute("aria-current",c===chat);b.onclick=()=>{if(ctl)return;chat=c;$("side").classList.remove("open");list();render()};const x=document.createElement("button");x.className="del";x.textContent="×";x.setAttribute("aria-label","Hapus chat");x.onclick=()=>{if(ctl)return;all=all.filter(v=>v!==c);if(c===chat){chat=[];render()}try{localStorage.setItem("vegeta-chats",JSON.stringify(all));localStorage.removeItem("vegeta")}catch(e){}list()};const r=document.createElement("div");r.className="row";r.append(b,x);$("list").append(r)})}
+const save=()=>{if(chat.length&&!all.includes(chat))all.unshift(chat);all=all.filter(c=>c.length).slice(0,20);try{localStorage.setItem("vegeta-chats",JSON.stringify(all))}catch(e){}list()};
+function fmt(el,text){el.dataset.raw=text;el.textContent="";text.split("```").forEach((part,i)=>{if(i%2){const p=document.createElement("pre");p.textContent=part.replace(/^[\w+#-]*\n/,"").replace(/\n$/,"");const c=document.createElement("button");c.className="code-copy";c.textContent="Salin kode";const code=p.textContent;c.onclick=()=>navigator.clipboard.writeText(code).then(()=>c.textContent="Tersalin",()=>c.textContent="Gagal");el.append(c,p)}else if(part.trim())el.append(part.trim())})}
+const EMBLEM='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="34" fill="#10302a" stroke="#c9a85f" stroke-width="1.5"/><path d="M24 33H45L60 72V94Z" fill="#f1deae"/><path d="M96 33H75L60 72V94Z" fill="#b48d43"/></svg>';
+function bubble(role,text){const d=document.createElement("div");d.className="m "+role;if(role==="assistant")fmt(d,text);else d.textContent=text;$("log").append(d);$("log").scrollTop=1e9;return d}
+function copyBtn(el){const b=document.createElement("button");b.className="copy";b.textContent="Salin";b.onclick=()=>navigator.clipboard.writeText(el.dataset.raw).then(()=>b.textContent="Tersalin",()=>b.textContent="Gagal menyalin");el.after(b)}
+function render(){
+  $("log").textContent="";
+  document.querySelector("main").classList.toggle("fresh",!chat.length);
+  if(!chat.length){
+    const d=document.createElement("div");d.className="empty";
+    const em=document.createElement("div");em.className="emblem";em.innerHTML=EMBLEM;d.append(em);const h=document.createElement("h2");const j=new Date().getHours();const t="Selamat "+(j<11?"pagi":j<15?"siang":j<18?"sore":"malam")+", mau bikin apa?";h.setAttribute("aria-label",t);let n=0;t.split(" ").forEach((word,k)=>{const w=document.createElement("span");w.className="w";w.setAttribute("aria-hidden","true");[...word].forEach(c=>{const l=document.createElement("span");l.className="l";l.textContent=c;l.style.animationDelay=(n++*55)+"ms";w.append(l)});if(k)h.append(" ");h.append(w)});d.append(h);
+    [["Tulis caption","Bikinin caption buat project baru gue"],["Belajar coding","Jelasin flexbox dengan contoh"],["Cari ide","Kasih ide fitur buat web gue"],["Terjemahin","Bantu gue terjemahin teks ke bahasa Inggris"]].forEach(([title,t])=>{const b=document.createElement("button");b.className="card";const x=document.createElement("strong");x.textContent=title;const y=document.createElement("span");y.textContent=t;b.append(x,y);b.onclick=()=>{$("q").value=t;send()};d.append(b)});
+    $("log").append(d)
+  }
+  chat.forEach(m=>{const el=bubble(m.role,m.content);if(m.role==="assistant")copyBtn(el)})
+}
+Object.keys(MODES).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",n===mode);b.onclick=()=>{mode=n;[...$("modes").children].forEach(c=>c.setAttribute("aria-pressed",c===b))};$("modes").append(b)});
+const AI={"Sonnet 5.5":"claude-sonnet-5-5","Haiku 5.5":"claude-haiku-5-5","Opus 5.5":"claude-opus-5-5","GPT-5.4 Nano":"openai/gpt-5.4-nano","Grok 4.7":"x-ai/grok-4.7"};
+Object.entries(AI).forEach(([n,id])=>$("model").add(new Option(n,id)));
+try{const m=localStorage.getItem("vegeta-model");if(Object.values(AI).includes(m))$("model").value=m}catch(e){}
+$("model").onchange=()=>{try{localStorage.setItem("vegeta-model",$("model").value)}catch(e){}};
+async function send(){
+  if(ctl){ctl.abort();return}
+  const text=$("q").value.trim();if(!text)return;
+  $("q").value="";
+  if(!chat.length){$("log").textContent="";document.querySelector("main").classList.remove("fresh")}
+  chat.push({role:"user",content:text});bubble("user",text);
+  const out=bubble("assistant","Lagi mikir…");out.classList.add("wait");
+  ctl=new AbortController();$("send").textContent="■";$("send").setAttribute("aria-label","Stop");
+  let ans="";
+  try{
+    if(!window.puter)throw{message:"Puter gagal dimuat. Cek internet, dan buka file ini di browser (bukan di preview claude.ai)."};
+    const history=chat.slice(-12).map(m=>({role:m.role,content:m.content}));
+    while(history[0].role!=="user")history.shift();
+    history.unshift({role:"system",content:"Kamu Vegeta. Pakai bahasa pengguna, tanpa format markdown berat, kode selalu di dalam blok ```. "+MODES[mode]});
+    const stopped=new Promise((_,no)=>ctl.signal.addEventListener("abort",()=>no(new Error("stop"))));
+    const stream=await Promise.race([puter.ai.chat(history,{model:$("model").value,stream:true}),stopped]);
+    const it=stream[Symbol.asyncIterator]();
+    while(true){
+      const {value,done}=await Promise.race([it.next(),stopped]);
+      if(done)break;
+      if(value?.type==="error")throw value;
+      if(!value?.text)continue;
+      ans+=value.text;out.classList.remove("wait");
+      const L=$("log"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;fmt(out,ans);if(near)L.scrollTop=1e9;
+    }
+    if(!ans)throw{message:"Jawaban kosong, coba model lain."};
+  }catch(e){
+    fmt(out,ans||(ctl.signal.aborted?"Dihentikan.":"Gagal: "+(e.error?.message||e.message||"coba kirim lagi atau ganti model.")));
+  }
+  if(ans){chat.push({role:"assistant",content:ans});copyBtn(out);$("log").scrollTop=1e9}
+  else{chat.pop();if(!ctl.signal.aborted)$("q").value=text}
+  save();ctl=null;out.classList.remove("wait");$("send").textContent="↑";$("send").setAttribute("aria-label","Kirim");
+}
+$("send").onclick=send;
+$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!ctl)send()}};
+$("clear").onclick=()=>{if(ctl)return;chat=[];$("side").classList.remove("open");list();render()};
+$("menu").onclick=e=>{e.stopPropagation();$("side").classList.toggle("open")};
+document.querySelector("main").onclick=()=>$("side").classList.remove("open");
+$("new").onclick=()=>$("clear").click();
+list();
+$("log").onscroll=()=>{const L=$("log");$("down").hidden=!chat.length||L.scrollHeight-L.scrollTop-L.clientHeight<120};
+$("down").onclick=()=>$("log").scrollTo({top:1e9,behavior:"smooth"});
+render();
+</script>
+</body>
+</html>
